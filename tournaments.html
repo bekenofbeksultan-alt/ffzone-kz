@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Zone KZ — Турниры</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--fire:#FF4500;--gold:#FFD700;--cyan:#00F5FF;--dark:#050810;--dark2:#0A1020;--card:rgba(10,16,32,0.95);--border:rgba(0,245,255,0.12);--text:#E0E8FF;--muted:#6B7A9E;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--dark);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 50% 40% at 50% 0%,rgba(255,215,0,0.07) 0%,transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(0,245,255,0.015) 60px,rgba(0,245,255,0.015) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(0,245,255,0.015) 60px,rgba(0,245,255,0.015) 61px);pointer-events:none;z-index:0;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:rgba(5,8,16,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;}
+  .logo .ff{color:var(--fire);}.logo .zone{color:var(--cyan);}
+  .nav-links{display:flex;gap:24px;list-style:none;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--cyan);}
+  .btn{padding:8px 20px;border-radius:4px;font-family:'Exo 2',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;cursor:pointer;border:none;text-transform:uppercase;transition:all 0.2s;}
+  .btn-fire{background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;box-shadow:0 0 16px rgba(255,69,0,0.3);}
+
+  .page{position:relative;z-index:1;padding:84px 32px 48px;max-width:1100px;margin:0 auto;}
+
+  .page-header{margin-bottom:32px;}
+  .page-title{font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+  .page-title span{color:var(--gold);}
+  .page-sub{color:var(--muted);font-size:14px;margin-top:6px;}
+
+  /* FILTERS */
+  .filters{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
+  .filter-btn{padding:8px 18px;border-radius:20px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--muted);font-family:'Exo 2',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;letter-spacing:0.5px;}
+  .filter-btn:hover{color:var(--text);}
+  .filter-btn.active{background:rgba(255,215,0,0.1);border-color:rgba(255,215,0,0.3);color:var(--gold);}
+
+  /* FEATURED TOURNAMENT */
+  .featured{position:relative;border-radius:12px;overflow:hidden;padding:36px;margin-bottom:24px;background:linear-gradient(135deg,rgba(255,69,0,0.12),rgba(255,215,0,0.08),rgba(0,245,255,0.06));border:1px solid rgba(255,215,0,0.2);}
+  .featured::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(45deg,rgba(255,215,0,0.02) 0px,rgba(255,215,0,0.02) 1px,transparent 1px,transparent 30px);}
+  .featured-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,215,0,0.15);border:1px solid rgba(255,215,0,0.3);border-radius:4px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;position:relative;}
+  .featured-content{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;}
+  .featured-left h2{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;letter-spacing:2px;margin-bottom:10px;}
+  .featured-meta{display:flex;gap:20px;flex-wrap:wrap;}
+  .meta-item{font-size:13px;color:var(--muted);}
+  .meta-item strong{color:var(--text);}
+  .featured-right{text-align:center;}
+  .prize-amount{font-family:'Rajdhani',sans-serif;font-size:48px;font-weight:700;color:var(--gold);line-height:1;text-shadow:0 0 30px rgba(255,215,0,0.3);}
+  .prize-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;}
+  .btn-lg{padding:12px 28px;font-size:14px;}
+  .progress-reg{margin-top:14px;}
+  .prog-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:5px;}
+  .prog-bar{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;}
+  .prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--fire),var(--gold));}
+
+  /* TOURNAMENT GRID */
+  .tournaments-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+
+  .t-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all 0.3s;}
+  .t-card:hover{border-color:rgba(255,215,0,0.25);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.4);}
+
+  .t-card-header{padding:20px 20px 14px;border-bottom:1px solid rgba(255,255,255,0.04);}
+  .t-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+  .t-icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+  .icon-gold{background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.2);}
+  .icon-fire{background:rgba(255,69,0,0.12);border:1px solid rgba(255,69,0,0.2);}
+  .icon-cyan{background:rgba(0,245,255,0.08);border:1px solid rgba(0,245,255,0.15);}
+  .t-status{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:3px;}
+  .s-open{background:rgba(0,245,255,0.1);color:var(--cyan);border:1px solid rgba(0,245,255,0.2);}
+  .s-soon{background:rgba(255,215,0,0.1);color:var(--gold);border:1px solid rgba(255,215,0,0.2);}
+  .s-live{background:rgba(255,69,0,0.15);color:#FF6B35;border:1px solid rgba(255,69,0,0.3);}
+  .s-done{background:rgba(255,255,255,0.05);color:var(--muted);border:1px solid rgba(255,255,255,0.08);}
+  .t-name{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;letter-spacing:1px;margin-bottom:4px;}
+  .t-mode{font-size:12px;color:var(--muted);}
+
+  .t-card-body{padding:14px 20px;}
+  .t-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+  .t-stat{text-align:center;padding:8px;background:rgba(255,255,255,0.02);border-radius:6px;}
+  .t-stat-val{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:var(--text);}
+  .t-stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+
+  .t-card-footer{padding:12px 20px;border-top:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between;}
+  .t-prize{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--gold);}
+  .t-prize-lbl{font-size:10px;color:var(--muted);}
+  .btn-join{padding:8px 18px;border-radius:4px;border:none;background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+  .btn-join:hover{box-shadow:0 0 16px rgba(255,69,0,0.4);}
+  .btn-watch{padding:8px 18px;border-radius:4px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+  .btn-watch:hover{background:rgba(0,245,255,0.1);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="ff">FF</span><span class="zone">ZONE</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Главная</a></li>
+    <li><a href="streams.html">Эфиры</a></li>
+    <li><a href="tournaments.html" class="active">Турниры</a></li>
+    <li><a href="forum.html">Форум</a></li>
+    <li><a href="profile.html">Профиль</a></li>
+  </ul>
+  <button class="btn btn-fire">+ Создать турнир</button>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-title">🏆 <span>Турниры</span> Казахстана</div>
+    <div class="page-sub">Участвуй, побеждай, зарабатывай призы</div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <button class="filter-btn active">Все</button>
+    <button class="filter-btn">🔴 Идёт сейчас</button>
+    <button class="filter-btn">📋 Регистрация</button>
+    <button class="filter-btn">⏳ Скоро</button>
+    <button class="filter-btn">⚔️ Clash Squad</button>
+    <button class="filter-btn">🎯 Battle Royale</button>
+    <button class="filter-btn">👤 Solo</button>
+    <button class="filter-btn">👥 Squad</button>
+  </div>
+
+  <!-- FEATURED -->
+  <div class="featured">
+    <div class="featured-badge">⭐ ГЛАВНЫЙ ТУРНИР</div>
+    <div class="featured-content">
+      <div class="featured-left">
+        <h2>КАЗАХСТАН ЧЕМПИОНАТ #12</h2>
+        <div class="featured-meta">
+          <div class="meta-item">🎮 <strong>4v4 Clash Squad</strong></div>
+          <div class="meta-item">📅 <strong>15 мая 2025</strong></div>
+          <div class="meta-item">🏙️ <strong>Алматы + Онлайн</strong></div>
+          <div class="meta-item">👥 <strong>32 команды макс</strong></div>
+        </div>
+        <div class="progress-reg" style="max-width:320px;margin-top:16px;">
+          <div class="prog-label"><span>Зарегистрировано: 24/32 команды</span><span style="color:var(--fire)">75%</span></div>
+          <div class="prog-bar"><div class="prog-fill" style="width:75%"></div></div>
+        </div>
+      </div>
+      <div class="featured-right">
+        <div class="prize-amount">₸200,000</div>
+        <div class="prize-label">Призовой фонд</div>
+        <button class="btn btn-fire btn-lg">🎮 Зарегистрироваться</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="tournaments-grid">
+    <div class="t-card">
+      <div class="t-card-header">
+        <div class="t-card-top">
+          <div class="t-icon icon-fire">⚡</div>
+          <span class="t-status s-live">🔴 Идёт сейчас</span>
+        </div>
+        <div class="t-name">WEEKLY CUP — НЕДЕЛЯ 44</div>
+        <div class="t-mode">2v2 Duel • Онлайн</div>
+      </div>
+      <div class="t-card-body">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--fire)">16</div><div class="t-stat-lbl">Команд</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--cyan)">QF</div><div class="t-stat-lbl">Стадия</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:#00FF88">4</div><div class="t-stat-lbl">Матчей</div></div>
+        </div>
+      </div>
+      <div class="t-card-footer">
+        <div><div class="t-prize">₸50,000</div><div class="t-prize-lbl">Призовой фонд</div></div>
+        <button class="btn-watch">👁 Смотреть</button>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-card-header">
+        <div class="t-card-top">
+          <div class="t-icon icon-gold">🏆</div>
+          <span class="t-status s-open">Регистрация</span>
+        </div>
+        <div class="t-name">ASTANA CUP 2025</div>
+        <div class="t-mode">Solo Battle Royale • Астана</div>
+      </div>
+      <div class="t-card-body">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-val">48</div><div class="t-stat-lbl">Игроков</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--gold)">64</div><div class="t-stat-lbl">Максимум</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--cyan)">20 мая</div><div class="t-stat-lbl">Дата</div></div>
+        </div>
+      </div>
+      <div class="t-card-footer">
+        <div><div class="t-prize">₸150,000</div><div class="t-prize-lbl">Призовой фонд</div></div>
+        <button class="btn-join">+ Участвовать</button>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-card-header">
+        <div class="t-card-top">
+          <div class="t-icon icon-cyan">🎯</div>
+          <span class="t-status s-soon">Скоро</span>
+        </div>
+        <div class="t-name">SHYMKENT OPEN</div>
+        <div class="t-mode">Squad 4v4 • Шымкент</div>
+      </div>
+      <div class="t-card-body">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-val">12</div><div class="t-stat-lbl">Команд</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--gold)">32</div><div class="t-stat-lbl">Максимум</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--cyan)">1 июня</div><div class="t-stat-lbl">Дата</div></div>
+        </div>
+      </div>
+      <div class="t-card-footer">
+        <div><div class="t-prize">₸80,000</div><div class="t-prize-lbl">Призовой фонд</div></div>
+        <button class="btn-join">+ Участвовать</button>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-card-header">
+        <div class="t-card-top">
+          <div class="t-icon icon-fire">💰</div>
+          <span class="t-status s-open">Регистрация</span>
+        </div>
+        <div class="t-name">ДОНАТ КОМНАТА #8</div>
+        <div class="t-mode">Battle Royale • Донат вход ₸500</div>
+      </div>
+      <div class="t-card-body">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--fire)">18</div><div class="t-stat-lbl">Игроков</div></div>
+          <div class="t-stat"><div class="t-stat-val">30</div><div class="t-stat-lbl">Максимум</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--gold)">₸9K</div><div class="t-stat-lbl">Собрано</div></div>
+        </div>
+      </div>
+      <div class="t-card-footer">
+        <div><div class="t-prize">₸15,000</div><div class="t-prize-lbl">Победителю</div></div>
+        <button class="btn-join">💰 Войти</button>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-card-header">
+        <div class="t-card-top">
+          <div class="t-icon icon-gold">👑</div>
+          <span class="t-status s-done">Завершён</span>
+        </div>
+        <div class="t-name">KZ GRAND PRIX #3</div>
+        <div class="t-mode">Squad 4v4 • Алматы</div>
+      </div>
+      <div class="t-card-body">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-val">32</div><div class="t-stat-lbl">Команд</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--gold)">🥇 1st</div><div class="t-stat-lbl">Победитель</div></div>
+          <div class="t-stat"><div class="t-stat-val">5 мая</div><div class="t-stat-lbl">Дата</div></div>
+        </div>
+      </div>
+      <div class="t-card-footer">
+        <div><div class="t-prize" style="color:var(--muted)">₸100,000</div><div class="t-prize-lbl">Выдано</div></div>
+        <button class="btn-watch">📊 Итоги</button>
+      </div>
+    </div>
+
+    <div class="t-card">
+      <div class="t-card-header">
+        <div class="t-card-top">
+          <div class="t-icon icon-cyan">🚀</div>
+          <span class="t-status s-open">Регистрация</span>
+        </div>
+        <div class="t-name">НОВИЧКИ КЗ CUP</div>
+        <div class="t-mode">Solo • Только Bronze-Gold</div>
+      </div>
+      <div class="t-card-body">
+        <div class="t-stats">
+          <div class="t-stat"><div class="t-stat-val">22</div><div class="t-stat-lbl">Игроков</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--gold)">64</div><div class="t-stat-lbl">Максимум</div></div>
+          <div class="t-stat"><div class="t-stat-val" style="color:var(--cyan)">25 мая</div><div class="t-stat-lbl">Дата</div></div>
+        </div>
+      </div>
+      <div class="t-card-footer">
+        <div><div class="t-prize">₸30,000</div><div class="t-prize-lbl">Призовой фонд</div></div>
+        <button class="btn-join">+ Участвовать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

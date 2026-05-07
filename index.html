@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Zone KZ — Платформа Free Fire Казахстан</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fire: #FF4500;
+    --gold: #FFD700;
+    --cyan: #00F5FF;
+    --dark: #050810;
+    --dark2: #0A1020;
+    --dark3: #0F1830;
+    --card: rgba(15,24,48,0.9);
+    --border: rgba(0,245,255,0.15);
+    --text: #E0E8FF;
+    --muted: #6B7A9E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 20%, rgba(255,69,0,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 80% 80%, rgba(0,245,255,0.06) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,245,255,0.02) 60px, rgba(0,245,255,0.02) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,245,255,0.02) 60px, rgba(0,245,255,0.02) 61px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 64px;
+    background: rgba(5,8,16,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .logo span:first-child { color: var(--fire); }
+  .logo span:last-child { color: var(--cyan); }
+
+  .nav-links {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--cyan); }
+
+  .nav-btns { display: flex; gap: 12px; }
+
+  .btn {
+    padding: 9px 22px;
+    border-radius: 4px;
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border: none;
+    text-transform: uppercase;
+    transition: all 0.2s;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+  }
+  .btn-outline:hover { background: rgba(0,245,255,0.1); }
+  .btn-fire {
+    background: linear-gradient(135deg, #FF4500, #FF8C00);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(255,69,0,0.4);
+  }
+  .btn-fire:hover { box-shadow: 0 0 30px rgba(255,69,0,0.6); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 100px 32px 60px;
+    z-index: 1;
+  }
+
+  .hero-content { max-width: 600px; }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,69,0,0.12);
+    border: 1px solid rgba(255,69,0,0.3);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #FF8C00;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+    animation: fadeDown 0.6s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #FF4500;
+    box-shadow: 0 0 8px #FF4500;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .hero h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(44px, 8vw, 80px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+  .hero h1 .fire-text {
+    background: linear-gradient(135deg, #FF4500, #FFD700);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero h1 .cyan-text { color: var(--cyan); }
+
+  .hero p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 36px;
+    max-width: 480px;
+    animation: fadeDown 0.6s 0.2s ease both;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    animation: fadeDown 0.6s 0.3s ease both;
+  }
+  .btn-lg { padding: 14px 32px; font-size: 15px; }
+
+  .hero-stats {
+    display: flex;
+    gap: 40px;
+    margin-top: 56px;
+    animation: fadeDown 0.6s 0.4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--cyan);
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* LIVE STREAMS */
+  .section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .section-title .accent { color: var(--fire); }
+
+  .see-all {
+    font-size: 12px;
+    color: var(--cyan);
+    text-decoration: none;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(0,245,255,0.3);
+    padding-bottom: 2px;
+  }
+
+  /* STREAM CARDS */
+  .streams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .stream-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .stream-card:hover {
+    border-color: rgba(0,245,255,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .stream-thumb {
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+  }
+  .stream-thumb-bg {
+    width: 100%; height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+  .thumb-1 { background: linear-gradient(135deg, #1a0a0a, #3d1515); }
+  .thumb-2 { background: linear-gradient(135deg, #0a1a1a, #153d3d); }
+  .thumb-3 { background: linear-gradient(135deg, #0a0a1a, #15153d); }
+  .thumb-4 { background: linear-gradient(135deg, #1a1a0a, #3d3d15); }
+
+  .live-badge {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: #FF4500;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .live-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulse 1s infinite;
+  }
+
+  .viewers-badge {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: rgba(0,0,0,0.7);
+    color: var(--text);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .stream-info { padding: 14px; }
+  .stream-name {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .stream-game { font-size: 12px; color: var(--fire); margin-bottom: 8px; }
+  .stream-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stream-rank {
+    font-size: 11px;
+    color: var(--cyan);
+    background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.2);
+    padding: 2px 8px;
+    border-radius: 3px;
+  }
+  .stream-donate {
+    font-size: 11px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 24px;
+    transition: all 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .feature-card:hover {
+    border-color: rgba(255,69,0,0.3);
+    transform: translateY(-3px);
+  }
+
+  .feature-icon {
+    font-size: 32px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .feature-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .feature-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* TOURNAMENTS */
+  .tournaments-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .tournament-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .tournament-card:hover {
+    border-color: rgba(255,215,0,0.3);
+    transform: translateX(4px);
+  }
+
+  .tournament-left { display: flex; align-items: center; gap: 16px; }
+  .tournament-icon {
+    width: 48px; height: 48px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(255,69,0,0.2), rgba(255,215,0,0.2));
+    border: 1px solid rgba(255,215,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .tournament-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+  .tournament-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .tournament-meta span { color: var(--cyan); }
+
+  .tournament-right { text-align: right; }
+  .tournament-prize {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .tournament-prize-label {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .tournament-status {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 3px;
+  }
+  .status-open { background: rgba(0,245,255,0.1); color: var(--cyan); border: 1px solid rgba(0,245,255,0.2); }
+  .status-soon { background: rgba(255,215,0,0.1); color: var(--gold); border: 1px solid rgba(255,215,0,0.2); }
+  .status-live { background: rgba(255,69,0,0.15); color: #FF6B35; border: 1px solid rgba(255,69,0,0.3); }
+
+  /* STEPS */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0;
+    position: relative;
+  }
+  .steps-grid::before {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), var(--border), transparent);
+  }
+
+  .step-item {
+    text-align: center;
+    padding: 0 20px 0;
+    animation: fadeUp 0.5s ease both;
+  }
+  .step-num {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--dark2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--cyan);
+    position: relative;
+    z-index: 1;
+  }
+  .step-num.active {
+    background: linear-gradient(135deg, rgba(255,69,0,0.2), rgba(255,215,0,0.2));
+    border-color: var(--fire);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(255,69,0,0.3);
+  }
+  .step-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .step-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* CTA */
+  .cta-section {
+    position: relative;
+    z-index: 1;
+    margin: 0 32px 80px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,69,0,0.12), rgba(0,245,255,0.08));
+    border: 1px solid rgba(255,69,0,0.2);
+    padding: 60px 48px;
+    text-align: center;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, rgba(255,69,0,0.1) 0%, transparent 70%);
+  }
+  .cta-section h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    position: relative;
+  }
+  .cta-section p {
+    color: var(--muted);
+    margin: 12px 0 32px;
+    font-size: 15px;
+    position: relative;
+  }
+  .cta-btns { display: flex; gap: 16px; justify-content: center; position: relative; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: gap;
+    gap: 16px;
+  }
+  .footer-logo {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 2px;
+  }
+  .footer-logo span:first-child { color: var(--fire); }
+  .footer-logo span:last-child { color: var(--cyan); }
+  footer p { font-size: 12px; color: var(--muted); }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0 32px;
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span>FF</span><span>ZONE</span> <span style="color:var(--muted);font-size:14px;font-weight:400;">KZ</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Эфиры</a></li>
+    <li><a href="#">Турниры</a></li>
+    <li><a href="#">Форум</a></li>
+    <li><a href="#">Группы</a></li>
+    <li><a href="#">Игроки</a></li>
+  </ul>
+  <div class="nav-btns">
+    <button class="btn btn-outline">Войти</button>
+    <button class="btn btn-fire">Регистрация</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      🇰🇿 Казахстан • Free Fire платформа
+    </div>
+    <h1>
+      <span class="fire-text">FREE FIRE</span><br>
+      <span class="cyan-text">ZONE KZ</span>
+    </h1>
+    <p>Первая платформа Free Fire в Казахстане. Стримь, общайся, участвуй в турнирах, находи напарников и зарабатывай донатами.</p>
+    <div class="hero-btns">
+      <button class="btn btn-fire btn-lg">🎮 Начать играть</button>
+      <button class="btn btn-outline btn-lg">📺 Смотреть эфиры</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">2.4K</div>
+        <div class="stat-label">Игроков</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">48</div>
+        <div class="stat-label">Онлайн сейчас</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">12</div>
+        <div class="stat-label">Активных эфиров</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">₸500K</div>
+        <div class="stat-label">Призовых выдано</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- LIVE STREAMS -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">🔴 <span class="accent">Прямые</span> Эфиры</h2>
+    <a href="#" class="see-all">Все эфиры →</a>
+  </div>
+  <div class="streams-grid">
+    <div class="stream-card">
+      <div class="stream-thumb">
+        <div class="stream-thumb-bg thumb-1">🔥</div>
+        <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+        <div class="viewers-badge">👁 1.2K</div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-name">Amir_FF_Almaty</div>
+        <div class="stream-game">Free Fire • Clash Squad</div>
+        <div class="stream-meta">
+          <span class="stream-rank">Grandmaster</span>
+          <span class="stream-donate">💰 Донат открыт</span>
+        </div>
+      </div>
+    </div>
+    <div class="stream-card">
+      <div class="stream-thumb">
+        <div class="stream-thumb-bg thumb-2">⚡</div>
+        <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+        <div class="viewers-badge">👁 847</div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-name">KazakhSniper99</div>
+        <div class="stream-game">Free Fire • Battle Royale</div>
+        <div class="stream-meta">
+          <span class="stream-rank">Heroic</span>
+          <span class="stream-donate">🚪 Комната открыта</span>
+        </div>
+      </div>
+    </div>
+    <div class="stream-card">
+      <div class="stream-thumb">
+        <div class="stream-thumb-bg thumb-3">💎</div>
+        <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+        <div class="viewers-badge">👁 523</div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-name">Astana_Queen_FF</div>
+        <div class="stream-game">Free Fire • Турнир</div>
+        <div class="stream-meta">
+          <span class="stream-rank">Diamond</span>
+          <span class="stream-donate">💰 Донат открыт</span>
+        </div>
+      </div>
+    </div>
+    <div class="stream-card">
+      <div class="stream-thumb">
+        <div class="stream-thumb-bg thumb-4">🎯</div>
+        <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+        <div class="viewers-badge">👁 312</div>
+      </div>
+      <div class="stream-info">
+        <div class="stream-name">ProGamer_Shymkent</div>
+        <div class="stream-game">Free Fire • Тренировка</div>
+        <div class="stream-meta">
+          <span class="stream-rank">Platinum</span>
+          <span class="stream-donate">👥 Ищу тиму</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- TOURNAMENTS -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">🏆 <span class="accent">Турниры</span> KZ</h2>
+    <a href="#" class="see-all">Все турниры →</a>
+  </div>
+  <div class="tournaments-list">
+    <div class="tournament-card">
+      <div class="tournament-left">
+        <div class="tournament-icon">🏆</div>
+        <div>
+          <div class="tournament-name">КАЗАХСТАН ЧЕМПИОНАТ #12</div>
+          <div class="tournament-meta">4v4 Clash Squad • <span>32 команды</span> • Алматы & онлайн</div>
+        </div>
+      </div>
+      <div class="tournament-right">
+        <div class="tournament-prize">₸200,000</div>
+        <div class="tournament-prize-label">Призовой фонд</div>
+        <div class="tournament-status status-open">Регистрация открыта</div>
+      </div>
+    </div>
+    <div class="tournament-card">
+      <div class="tournament-left">
+        <div class="tournament-icon">⚡</div>
+        <div>
+          <div class="tournament-name">ASTANA CUP 2025</div>
+          <div class="tournament-meta">Solo Battle Royale • <span>64 игрока</span> • Астана</div>
+        </div>
+      </div>
+      <div class="tournament-right">
+        <div class="tournament-prize">₸150,000</div>
+        <div class="tournament-prize-label">Призовой фонд</div>
+        <div class="tournament-status status-soon">Скоро</div>
+      </div>
+    </div>
+    <div class="tournament-card">
+      <div class="tournament-left">
+        <div class="tournament-icon">🔥</div>
+        <div>
+          <div class="tournament-name">WEEKLY CUP — НЕДЕЛЯ 44</div>
+          <div class="tournament-meta">2v2 Duel • <span>16 команд</span> • Онлайн</div>
+        </div>
+      </div>
+      <div class="tournament-right">
+        <div class="tournament-prize">₸50,000</div>
+        <div class="tournament-prize-label">Призовой фонд</div>
+        <div class="tournament-status status-live">🔴 Идёт сейчас</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">⚙️ <span class="accent">Функции</span> Платформы</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">📺</span>
+      <div class="feature-title">TikTok Эфиры</div>
+      <div class="feature-desc">Стримь прямо на сайте. Зрители находят тебя в ленте и заходят играть вместе.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💰</span>
+      <div class="feature-title">Донат Комнаты</div>
+      <div class="feature-desc">Открой комнату с донатом. Игроки платят — победитель забирает приз.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">👥</span>
+      <div class="feature-title">Поиск Тиммейтов</div>
+      <div class="feature-desc">Фильтр по рангу, режиму, региону. Найди напарников за 1 минуту.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💬</span>
+      <div class="feature-title">Чат и Форум</div>
+      <div class="feature-desc">Личные сообщения, групповые чаты, форум с гайдами и обсуждениями.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🏆</span>
+      <div class="feature-title">Турниры</div>
+      <div class="feature-desc">Любой может создать турнир. Сетка, результаты, призы — всё автоматически.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🚀</span>
+      <div class="feature-title">Буст Новичков</div>
+      <div class="feature-desc">Новые стримеры автоматически показываются в ленте. Никто не остаётся без аудитории.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🛡️</span>
+      <div class="feature-title">Кланы и Группы</div>
+      <div class="feature-desc">Создай свой клан, набери команду, общайтесь в закрытом чате.</div>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📝</span>
+      <div class="feature-title">Контент Игроков</div>
+      <div class="feature-desc">Добавляй гайды, клипы, скины. Зарабатывай репутацию и значки.</div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- HOW IT WORKS -->
+<div class="section">
+  <div class="section-header">
+    <h2 class="section-title">📋 Как <span class="accent">Начать</span></h2>
+  </div>
+  <div class="steps-grid">
+    <div class="step-item">
+      <div class="step-num active">1</div>
+      <div class="step-title">Регистрация</div>
+      <div class="step-desc">Создай аккаунт. Введи ник из Free Fire и выбери регион КЗ.</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-title">Профиль</div>
+      <div class="step-desc">Укажи свой ранг, стиль игры, город. Добавь фото и статистику.</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div class="step-title">Найди тиму</div>
+      <div class="step-desc">Используй фильтры или открой эфир — игроки сами придут к тебе.</div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">4</div>
+      <div class="step-title">Играй и зарабатывай</div>
+      <div class="step-desc">Участвуй в турнирах, собирай донаты, стань топ игроком КЗ.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Готов стать частью <span style="color:var(--fire)">FF ZONE KZ</span>?</h2>
+  <p>Присоединяйся к тысячам игроков Free Fire из Казахстана</p>
+  <div class="cta-btns">
+    <button class="btn btn-fire btn-lg">🎮 Зарегистрироваться бесплатно</button>
+    <button class="btn btn-outline btn-lg">📺 Начать стримить</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span>FF</span><span>ZONE</span> KZ</div>
+  <p>© 2025 FF Zone KZ — Платформа Free Fire Казахстан</p>
+  <p style="font-size:11px;color:var(--muted)">Алматы • Астана • Шымкент • Онлайн</p>
+</footer>
+
+</body>
+</html>

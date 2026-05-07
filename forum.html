@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Zone KZ — Форум</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--fire:#FF4500;--gold:#FFD700;--cyan:#00F5FF;--dark:#050810;--dark2:#0A1020;--card:rgba(10,16,32,0.95);--border:rgba(0,245,255,0.12);--text:#E0E8FF;--muted:#6B7A9E;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--dark);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 50% 40% at 80% 20%,rgba(0,245,255,0.06) 0%,transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(0,245,255,0.015) 60px,rgba(0,245,255,0.015) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(0,245,255,0.015) 60px,rgba(0,245,255,0.015) 61px);pointer-events:none;z-index:0;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:rgba(5,8,16,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;}
+  .logo .ff{color:var(--fire);}.logo .zone{color:var(--cyan);}
+  .nav-links{display:flex;gap:24px;list-style:none;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--cyan);}
+  .btn{padding:8px 20px;border-radius:4px;font-family:'Exo 2',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;cursor:pointer;border:none;text-transform:uppercase;transition:all 0.2s;}
+  .btn-fire{background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;box-shadow:0 0 16px rgba(255,69,0,0.3);}
+
+  .page{position:relative;z-index:1;padding:84px 32px 48px;max-width:1100px;margin:0 auto;}
+  .page-layout{display:grid;grid-template-columns:1fr 280px;gap:24px;}
+
+  .page-title{font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;}
+  .page-title span{color:var(--cyan);}
+  .page-sub{color:var(--muted);font-size:14px;margin-bottom:24px;}
+
+  /* CATEGORIES */
+  .categories{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;}
+  .cat-btn{padding:8px 16px;border-radius:20px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:var(--muted);font-family:'Exo 2',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;gap:6px;}
+  .cat-btn:hover{color:var(--text);}
+  .cat-btn.active{background:rgba(0,245,255,0.08);border-color:rgba(0,245,255,0.25);color:var(--cyan);}
+
+  /* SEARCH */
+  .search-bar{display:flex;gap:10px;margin-bottom:20px;}
+  .search-input{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:10px 16px 10px 40px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:14px;outline:none;transition:all 0.2s;}
+  .search-input:focus{border-color:rgba(0,245,255,0.3);background:rgba(0,245,255,0.03);}
+  .search-wrap{position:relative;flex:1;}
+  .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+
+  /* TOPICS */
+  .topics-list{display:flex;flex-direction:column;gap:2px;}
+  .topic-item{display:flex;align-items:center;gap:16px;padding:16px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.2s;margin-bottom:6px;}
+  .topic-item:hover{border-color:rgba(0,245,255,0.25);background:rgba(10,20,40,0.98);}
+  .topic-item.pinned{border-color:rgba(255,215,0,0.15);background:rgba(255,215,0,0.02);}
+
+  .topic-avatar{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);}
+  .topic-main{flex:1;min-width:0;}
+  .topic-top{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+  .topic-title{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .topic-pin{font-size:11px;}
+  .topic-meta{display:flex;align-items:center;gap:12px;font-size:11px;color:var(--muted);}
+  .topic-cat{padding:2px 8px;border-radius:3px;font-size:10px;font-weight:700;letter-spacing:0.5px;}
+  .cat-guide{background:rgba(0,255,136,0.1);color:#00FF88;}
+  .cat-discuss{background:rgba(0,245,255,0.08);color:var(--cyan);}
+  .cat-lft{background:rgba(255,69,0,0.1);color:var(--fire);}
+  .cat-news{background:rgba(255,215,0,0.1);color:var(--gold);}
+
+  .topic-stats{display:flex;gap:16px;text-align:center;flex-shrink:0;}
+  .t-stat{display:flex;flex-direction:column;align-items:center;}
+  .t-stat-val{font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--text);}
+  .t-stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;}
+  .topic-time{font-size:11px;color:var(--muted);flex-shrink:0;white-space:nowrap;}
+
+  /* SIDEBAR */
+  .sidebar{display:flex;flex-direction:column;gap:16px;}
+  .s-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+  .s-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;color:var(--text);}
+
+  .btn-new-topic{width:100%;padding:12px;border:none;border-radius:6px;background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;font-family:'Exo 2',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 16px rgba(255,69,0,0.3);margin-bottom:16px;}
+  .btn-new-topic:hover{box-shadow:0 6px 24px rgba(255,69,0,0.5);}
+
+  .online-list{display:flex;flex-direction:column;gap:10px;}
+  .online-item{display:flex;align-items:center;gap:10px;}
+  .online-ava{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;background:rgba(255,255,255,0.05);}
+  .online-name{font-size:13px;font-weight:600;}
+  .online-rank{font-size:10px;color:var(--muted);}
+  .online-dot{width:8px;height:8px;border-radius:50%;background:#00FF88;box-shadow:0 0 6px #00FF88;margin-left:auto;flex-shrink:0;}
+
+  .stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .stat-mini-box{background:rgba(255,255,255,0.02);border-radius:6px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,0.04);}
+  .stat-mini-val{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--cyan);}
+  .stat-mini-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="ff">FF</span><span class="zone">ZONE</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Главная</a></li>
+    <li><a href="streams.html">Эфиры</a></li>
+    <li><a href="tournaments.html">Турниры</a></li>
+    <li><a href="forum.html" class="active">Форум</a></li>
+    <li><a href="profile.html">Профиль</a></li>
+  </ul>
+  <button class="btn btn-fire">+ Новая тема</button>
+</nav>
+
+<div class="page">
+  <div class="page-title">💬 <span>Форум</span> сообщества</div>
+  <div class="page-sub">Обсуждения, гайды, поиск команды — всё здесь</div>
+
+  <div class="page-layout">
+    <div>
+      <!-- CATEGORIES -->
+      <div class="categories">
+        <button class="cat-btn active">🔥 Все темы</button>
+        <button class="cat-btn">📖 Гайды</button>
+        <button class="cat-btn">💬 Обсуждение</button>
+        <button class="cat-btn">👥 Ищу тиму</button>
+        <button class="cat-btn">📰 Новости FF</button>
+        <button class="cat-btn">🏆 Турниры</button>
+        <button class="cat-btn">🇰🇿 Казахстан</button>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="search-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" type="text" placeholder="Поиск по форуму...">
+        </div>
+      </div>
+
+      <!-- TOPICS -->
+      <div class="topics-list">
+        <div class="topic-item pinned">
+          <div class="topic-avatar">📌</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <span class="topic-pin">📌</span>
+              <div class="topic-title">Правила форума FF Zone KZ — обязательно прочитай</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-news">Важное</span>
+              <span>Admin_FFKZ</span>
+              <span>🇰🇿 Казахстан</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val">4.2K</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">3 дня назад</div>
+        </div>
+
+        <div class="topic-item">
+          <div class="topic-avatar">🎯</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <div class="topic-title">Лучший персонаж для Clash Squad в 2025 году — полный гайд</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-guide">Гайд</span>
+              <span>Amir_FF_KZ</span>
+              <span>👑 Grandmaster</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--cyan)">128</div><div class="t-stat-lbl">Ответов</div></div>
+            <div class="t-stat"><div class="t-stat-val">2.1K</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">2 часа назад</div>
+        </div>
+
+        <div class="topic-item">
+          <div class="topic-avatar">👥</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <div class="topic-title">Ищу 3 человека в Squad — Grandmaster, Алматы, каждый день</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-lft">Ищу тиму</span>
+              <span>KazakhSniper99</span>
+              <span>🏙️ Алматы</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--fire)">47</div><div class="t-stat-lbl">Ответов</div></div>
+            <div class="t-stat"><div class="t-stat-val">890</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">4 часа назад</div>
+        </div>
+
+        <div class="topic-item">
+          <div class="topic-avatar">📰</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <div class="topic-title">Free Fire обновление OB47 — что нового? Обсуждаем</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-news">Новости</span>
+              <span>Astana_Queen_FF</span>
+              <span>💎 Diamond</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--gold)">203</div><div class="t-stat-lbl">Ответов</div></div>
+            <div class="t-stat"><div class="t-stat-val">5.4K</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">6 часов назад</div>
+        </div>
+
+        <div class="topic-item">
+          <div class="topic-avatar">💰</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <div class="topic-title">Как зарабатывать на стримах в Казахстане — мой опыт за 6 месяцев</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-guide">Гайд</span>
+              <span>ProGamer_Shymkent</span>
+              <span>🏙️ Шымкент</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--cyan)">89</div><div class="t-stat-lbl">Ответов</div></div>
+            <div class="t-stat"><div class="t-stat-val">3.2K</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">Вчера</div>
+        </div>
+
+        <div class="topic-item">
+          <div class="topic-avatar">🏆</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <div class="topic-title">Казахстан Чемпионат #12 — обсуждение, стратегии, состав команд</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-discuss">Обсуждение</span>
+              <span>FF_Admin_KZ</span>
+              <span>🏆 Организатор</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val" style="color:var(--fire)">156</div><div class="t-stat-lbl">Ответов</div></div>
+            <div class="t-stat"><div class="t-stat-val">4.8K</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">Вчера</div>
+        </div>
+
+        <div class="topic-item">
+          <div class="topic-avatar">🎮</div>
+          <div class="topic-main">
+            <div class="topic-top">
+              <div class="topic-title">Топ 5 оружий сезона — какое лучше выбирать новичкам</div>
+            </div>
+            <div class="topic-meta">
+              <span class="topic-cat cat-guide">Гайд</span>
+              <span>Amir_FF_KZ</span>
+              <span>👑 Grandmaster</span>
+            </div>
+          </div>
+          <div class="topic-stats">
+            <div class="t-stat"><div class="t-stat-val">64</div><div class="t-stat-lbl">Ответов</div></div>
+            <div class="t-stat"><div class="t-stat-val">1.8K</div><div class="t-stat-lbl">Просм</div></div>
+          </div>
+          <div class="topic-time">2 дня назад</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="s-card">
+        <button class="btn-new-topic">✏️ Создать тему</button>
+        <div class="stats-mini">
+          <div class="stat-mini-box"><div class="stat-mini-val">1.2K</div><div class="stat-mini-lbl">Тем</div></div>
+          <div class="stat-mini-box"><div class="stat-mini-val">18K</div><div class="stat-mini-lbl">Ответов</div></div>
+          <div class="stat-mini-box"><div class="stat-mini-val" style="color:#00FF88">48</div><div class="stat-mini-lbl">Онлайн</div></div>
+          <div class="stat-mini-box"><div class="stat-mini-val">2.4K</div><div class="stat-mini-lbl">Игроков</div></div>
+        </div>
+      </div>
+
+      <div class="s-card">
+        <div class="s-title">🟢 Онлайн сейчас</div>
+        <div class="online-list">
+          <div class="online-item">
+            <div class="online-ava">🔥</div>
+            <div><div class="online-name">Amir_FF_KZ</div><div class="online-rank">👑 Grand</div></div>
+            <div class="online-dot"></div>
+          </div>
+          <div class="online-item">
+            <div class="online-ava">⚡</div>
+            <div><div class="online-name">KazakhSniper</div><div class="online-rank">🏆 Heroic</div></div>
+            <div class="online-dot"></div>
+          </div>
+          <div class="online-item">
+            <div class="online-ava">💎</div>
+            <div><div class="online-name">Astana_Queen</div><div class="online-rank">💎 Diamond</div></div>
+            <div class="online-dot"></div>
+          </div>
+          <div class="online-item">
+            <div class="online-ava">🎯</div>
+            <div><div class="online-name">Shymkent_Pro</div><div class="online-rank">🥇 Gold</div></div>
+            <div class="online-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

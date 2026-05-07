@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Zone KZ — Поиск игроков</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--fire:#FF4500;--gold:#FFD700;--cyan:#00F5FF;--dark:#050810;--dark2:#0A1020;--card:rgba(10,16,32,0.95);--border:rgba(0,245,255,0.12);--text:#E0E8FF;--muted:#6B7A9E;--success:#00FF88;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--dark);color:var(--text);font-family:'Exo 2',sans-serif;min-height:100vh;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 50% 40% at 70% 30%,rgba(0,245,255,0.07) 0%,transparent 60%),repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(0,245,255,0.015) 60px,rgba(0,245,255,0.015) 61px),repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(0,245,255,0.015) 60px,rgba(0,245,255,0.015) 61px);pointer-events:none;z-index:0;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:rgba(5,8,16,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .logo{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;letter-spacing:2px;}
+  .logo .ff{color:var(--fire);}.logo .zone{color:var(--cyan);}
+  .nav-links{display:flex;gap:24px;list-style:none;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;transition:color 0.2s;}
+  .nav-links a:hover,.nav-links a.active{color:var(--cyan);}
+  .btn{padding:8px 20px;border-radius:4px;font-family:'Exo 2',sans-serif;font-weight:700;font-size:12px;letter-spacing:1px;cursor:pointer;border:none;text-transform:uppercase;transition:all 0.2s;}
+  .btn-fire{background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;box-shadow:0 0 16px rgba(255,69,0,0.3);}
+
+  .page{position:relative;z-index:1;padding:84px 32px 48px;max-width:1100px;margin:0 auto;}
+  .page-layout{display:grid;grid-template-columns:260px 1fr;gap:24px;}
+
+  .page-title{font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;}
+  .page-title span{color:var(--cyan);}
+  .page-sub{color:var(--muted);font-size:14px;margin-bottom:24px;}
+
+  /* FILTERS SIDEBAR */
+  .filter-panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;position:sticky;top:80px;height:fit-content;}
+  .filter-title{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;color:var(--text);}
+  .filter-group{margin-bottom:20px;}
+  .filter-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+  .filter-options{display:flex;flex-direction:column;gap:6px;}
+  .filter-opt{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:color 0.2s;padding:4px 0;}
+  .filter-opt:hover{color:var(--text);}
+  .filter-opt input{accent-color:var(--fire);width:14px;height:14px;}
+  .filter-opt.active-opt{color:var(--text);}
+
+  select.filter-select{width:100%;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:8px 12px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:13px;outline:none;cursor:pointer;appearance:none;}
+  select.filter-select option{background:var(--dark2);}
+
+  .btn-search{width:100%;padding:11px;border:none;border-radius:6px;background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;font-family:'Exo 2',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:8px;transition:all 0.2s;}
+  .btn-search:hover{box-shadow:0 0 20px rgba(255,69,0,0.4);}
+  .btn-reset{width:100%;padding:9px;border:1px solid rgba(255,255,255,0.08);border-radius:6px;background:transparent;color:var(--muted);font-family:'Exo 2',sans-serif;font-size:12px;cursor:pointer;margin-top:8px;transition:all 0.2s;}
+  .btn-reset:hover{color:var(--text);}
+
+  /* PLAYERS GRID */
+  .players-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+  .results-count{font-size:13px;color:var(--muted);}
+  .results-count strong{color:var(--cyan);}
+  .sort-select{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:7px 12px;color:var(--text);font-family:'Exo 2',sans-serif;font-size:12px;outline:none;cursor:pointer;}
+  .sort-select option{background:var(--dark2);}
+
+  .players-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+
+  .player-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;cursor:pointer;transition:all 0.3s;text-align:center;}
+  .player-card:hover{border-color:rgba(0,245,255,0.3);transform:translateY(-4px);box-shadow:0 12px 36px rgba(0,0,0,0.4);}
+  .player-card.looking{border-color:rgba(0,255,136,0.2);background:rgba(0,255,136,0.02);}
+
+  .p-avatar{width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px;position:relative;}
+  .p-online-dot{position:absolute;bottom:-2px;right:-2px;width:12px;height:12px;border-radius:50%;border:2px solid var(--dark2);}
+  .dot-online{background:var(--success);}
+  .dot-offline{background:var(--muted);}
+
+  .p-name{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;letter-spacing:1px;margin-bottom:4px;}
+  .p-rank{font-size:12px;margin-bottom:8px;}
+  .p-tags{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-bottom:12px;}
+  .p-tag{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted);}
+  .p-tag.lft{background:rgba(0,255,136,0.08);border-color:rgba(0,255,136,0.2);color:var(--success);}
+
+  .p-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;}
+  .p-stat{background:rgba(255,255,255,0.02);border-radius:5px;padding:6px 4px;text-align:center;}
+  .p-stat-val{font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--text);}
+  .p-stat-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;}
+
+  .p-actions{display:flex;gap:6px;}
+  .btn-msg{flex:1;padding:7px;border-radius:5px;border:1px solid rgba(0,245,255,0.25);background:rgba(0,245,255,0.06);color:var(--cyan);font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+  .btn-msg:hover{background:rgba(0,245,255,0.12);}
+  .btn-invite{flex:1;padding:7px;border-radius:5px;border:none;background:linear-gradient(135deg,#FF4500,#FF8C00);color:#fff;font-family:'Exo 2',sans-serif;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+  .btn-invite:hover{box-shadow:0 0 14px rgba(255,69,0,0.4);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><span class="ff">FF</span><span class="zone">ZONE</span></div>
+  <ul class="nav-links">
+    <li><a href="index.html">Главная</a></li>
+    <li><a href="streams.html">Эфиры</a></li>
+    <li><a href="tournaments.html">Турниры</a></li>
+    <li><a href="forum.html">Форум</a></li>
+    <li><a href="players.html" class="active">Игроки</a></li>
+  </ul>
+  <button class="btn btn-fire">👥 Моя команда</button>
+</nav>
+
+<div class="page">
+  <div class="page-title">👥 Поиск <span>тиммейтов</span></div>
+  <div class="page-sub">Найди напарников по рангу, городу и стилю игры</div>
+
+  <div class="page-layout">
+    <!-- FILTERS -->
+    <div class="filter-panel">
+      <div class="filter-title">🔍 Фильтры</div>
+
+      <div class="filter-group">
+        <div class="filter-label">Ранг</div>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked> 🥉 Bronze</label>
+          <label class="filter-opt"><input type="checkbox" checked> 🥈 Silver</label>
+          <label class="filter-opt"><input type="checkbox" checked> 🥇 Gold</label>
+          <label class="filter-opt"><input type="checkbox" checked> 💎 Diamond</label>
+          <label class="filter-opt"><input type="checkbox" checked> 🏆 Heroic</label>
+          <label class="filter-opt"><input type="checkbox" checked> 👑 Grandmaster</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Город</div>
+        <select class="filter-select">
+          <option>Все города</option>
+          <option>Алматы</option>
+          <option>Астана</option>
+          <option>Шымкент</option>
+          <option>Қарағанды</option>
+          <option>Атырау</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Режим игры</div>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked> ⚔️ Clash Squad</label>
+          <label class="filter-opt"><input type="checkbox" checked> 🎯 Battle Royale</label>
+          <label class="filter-opt"><input type="checkbox"> 👤 Solo</label>
+          <label class="filter-opt"><input type="checkbox"> 👥 Squad</label>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <div class="filter-label">Статус</div>
+        <div class="filter-options">
+          <label class="filter-opt"><input type="checkbox" checked> 🟢 Онлайн</label>
+          <label class="filter-opt"><input type="checkbox"> 👥 Ищет тиму</label>
+          <label class="filter-opt"><input type="checkbox"> 📺 Стример</label>
+        </div>
+      </div>
+
+      <button class="btn-search">🔍 Найти</button>
+      <button class="btn-reset">Сбросить фильтры</button>
+    </div>
+
+    <!-- PLAYERS -->
+    <div>
+      <div class="players-header">
+        <div class="results-count">Найдено <strong>248</strong> игроков</div>
+        <select class="sort-select">
+          <option>По рангу</option>
+          <option>По онлайну</option>
+          <option>По K/D</option>
+          <option>По победам</option>
+        </select>
+      </div>
+
+      <div class="players-grid">
+        <div class="player-card looking">
+          <div class="p-avatar" style="background:linear-gradient(135deg,rgba(255,69,0,0.3),rgba(255,215,0,0.2));">
+            🔥<div class="p-online-dot dot-online"></div>
+          </div>
+          <div class="p-name">Amir_FF_KZ</div>
+          <div class="p-rank" style="color:var(--gold)">👑 Grandmaster</div>
+          <div class="p-tags">
+            <span class="p-tag lft">👥 Ищет тиму</span>
+            <span class="p-tag">🏙️ Алматы</span>
+            <span class="p-tag">⚔️ CS</span>
+          </div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--fire)">4.2</div><div class="p-stat-lbl">K/D</div></div>
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--success)">68%</div><div class="p-stat-lbl">Побед</div></div>
+            <div class="p-stat"><div class="p-stat-val">1248</div><div class="p-stat-lbl">Матчей</div></div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-msg">💬</button>
+            <button class="btn-invite">+ Пригласить</button>
+          </div>
+        </div>
+
+        <div class="player-card">
+          <div class="p-avatar" style="background:linear-gradient(135deg,rgba(0,245,255,0.2),rgba(0,128,255,0.2));">
+            ⚡<div class="p-online-dot dot-online"></div>
+          </div>
+          <div class="p-name">KazakhSniper</div>
+          <div class="p-rank" style="color:var(--fire)">🏆 Heroic</div>
+          <div class="p-tags">
+            <span class="p-tag">🏙️ Астана</span>
+            <span class="p-tag">🎯 BR</span>
+            <span class="p-tag">📺 Стример</span>
+          </div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--fire)">3.8</div><div class="p-stat-lbl">K/D</div></div>
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--success)">61%</div><div class="p-stat-lbl">Побед</div></div>
+            <div class="p-stat"><div class="p-stat-val">920</div><div class="p-stat-lbl">Матчей</div></div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-msg">💬</button>
+            <button class="btn-invite">+ Пригласить</button>
+          </div>
+        </div>
+
+        <div class="player-card looking">
+          <div class="p-avatar" style="background:linear-gradient(135deg,rgba(255,215,0,0.2),rgba(255,140,0,0.2));">
+            💎<div class="p-online-dot dot-online"></div>
+          </div>
+          <div class="p-name">Astana_Queen</div>
+          <div class="p-rank" style="color:var(--cyan)">💎 Diamond</div>
+          <div class="p-tags">
+            <span class="p-tag lft">👥 Ищет тиму</span>
+            <span class="p-tag">🏙️ Астана</span>
+            <span class="p-tag">⚔️ CS</span>
+          </div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--fire)">3.1</div><div class="p-stat-lbl">K/D</div></div>
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--success)">57%</div><div class="p-stat-lbl">Побед</div></div>
+            <div class="p-stat"><div class="p-stat-val">654</div><div class="p-stat-lbl">Матчей</div></div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-msg">💬</button>
+            <button class="btn-invite">+ Пригласить</button>
+          </div>
+        </div>
+
+        <div class="player-card">
+          <div class="p-avatar" style="background:linear-gradient(135deg,rgba(0,255,136,0.15),rgba(0,200,100,0.1));">
+            🎯<div class="p-online-dot dot-offline"></div>
+          </div>
+          <div class="p-name">Shymkent_Pro</div>
+          <div class="p-rank" style="color:var(--gold)">🥇 Gold</div>
+          <div class="p-tags">
+            <span class="p-tag">🏙️ Шымкент</span>
+            <span class="p-tag">🎯 BR</span>
+          </div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--fire)">2.4</div><div class="p-stat-lbl">K/D</div></div>
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--success)">52%</div><div class="p-stat-lbl">Побед</div></div>
+            <div class="p-stat"><div class="p-stat-val">430</div><div class="p-stat-lbl">Матчей</div></div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-msg">💬</button>
+            <button class="btn-invite">+ Пригласить</button>
+          </div>
+        </div>
+
+        <div class="player-card looking">
+          <div class="p-avatar" style="background:linear-gradient(135deg,rgba(255,69,0,0.15),rgba(255,0,100,0.1));">
+            🛡️<div class="p-online-dot dot-online"></div>
+          </div>
+          <div class="p-name">Almaty_Tank</div>
+          <div class="p-rank" style="color:var(--cyan)">💎 Diamond</div>
+          <div class="p-tags">
+            <span class="p-tag lft">👥 Ищет тиму</span>
+            <span class="p-tag">🏙️ Алматы</span>
+            <span class="p-tag">🛡️ Support</span>
+          </div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--fire)">2.9</div><div class="p-stat-lbl">K/D</div></div>
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--success)">59%</div><div class="p-stat-lbl">Побед</div></div>
+            <div class="p-stat"><div class="p-stat-val">780</div><div class="p-stat-lbl">Матчей</div></div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-msg">💬</button>
+            <button class="btn-invite">+ Пригласить</button>
+          </div>
+        </div>
+
+        <div class="player-card">
+          <div class="p-avatar" style="background:linear-gradient(135deg,rgba(0,245,255,0.15),rgba(100,0,255,0.1));">
+            🌟<div class="p-online-dot dot-online"></div>
+          </div>
+          <div class="p-name">New_Player_KZ</div>
+          <div class="p-rank" style="color:var(--muted)">🥈 Silver</div>
+          <div class="p-tags">
+            <span class="p-tag lft">👥 Ищет тиму</span>
+            <span class="p-tag">🏙️ Алматы</span>
+          </div>
+          <div class="p-stats">
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--fire)">1.4</div><div class="p-stat-lbl">K/D</div></div>
+            <div class="p-stat"><div class="p-stat-val" style="color:var(--success)">41%</div><div class="p-stat-lbl">Побед</div></div>
+            <div class="p-stat"><div class="p-stat-val">120</div><div class="p-stat-lbl">Матчей</div></div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-msg">💬</button>
+            <button class="btn-invite">+ Пригласить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
